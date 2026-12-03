@@ -1,0 +1,12 @@
+(function(){
+  const dialog=document.querySelector('#demo-dialog');
+  const panel=document.createElement('section');panel.className='save-workspace';panel.setAttribute('aria-label','Saved experiments');
+  panel.innerHTML='<h3>Saved experiments</h3><div class="save-controls"><label>Experiment name<input id="experiment-name" maxlength="120" placeholder="My experiment"></label><button id="save-experiment" class="button primary">Save experiment</button><label>Load a saved experiment<select id="saved-experiment"><option value="">Choose an experiment</option></select></label><button id="load-experiment" class="button secondary">Load</button></div><p id="save-status" role="status">Checking database…</p>';
+  dialog.querySelector('.demo-header').after(panel);
+  const select=panel.querySelector('select'),status=panel.querySelector('#save-status');
+  async function request(url,options){const response=await fetch(url,options);const data=await response.json();if(!response.ok)throw Error(data.error||'Request failed');return data;}
+  async function refresh(){const data=await request('/api/experiments');select.replaceChildren(new Option('Choose an experiment',''));data.experiments.forEach(e=>select.add(new Option(e.name+' · '+new Date(e.created_at).toLocaleString(),e.id)));return data.experiments.length;}
+  panel.querySelector('#save-experiment').onclick=async()=>{const button=panel.querySelector('#save-experiment');try{if(!window.AILabState)throw Error('Open the demo first.');const name=panel.querySelector('input').value.trim();if(!name)throw Error('Enter an experiment name.');button.disabled=true;const result=await request('/api/experiments',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,payload:window.AILabState.snapshot()})});await refresh();select.value=result.id;status.textContent='Saved to SQLite. This experiment will survive a server restart.';}catch(e){status.textContent=e.message;}finally{button.disabled=false;}};
+  panel.querySelector('#load-experiment').onclick=async()=>{try{if(!select.value)throw Error('Choose a saved experiment.');const result=await request('/api/experiments/'+encodeURIComponent(select.value));window.AILabState.restore(result.payload);panel.querySelector('input').value=result.name;status.textContent='Experiment restored.';}catch(e){status.textContent=e.message;}};
+  refresh().then(n=>status.textContent='SQLite connected · '+n+' saved experiments.').catch(()=>{status.textContent='Database unavailable. Start this project with npm start to enable saving.';});
+})();
