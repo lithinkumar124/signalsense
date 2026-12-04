@@ -1,5 +1,7 @@
 # SignalSense
 
+[Open the live demo](https://pulla-lithin-kumar-ai.sparklingcucumber.chatgpt.site/projects/signalsense/) · [Portfolio](https://pulla-lithin-kumar-ai.sparklingcucumber.chatgpt.site/)
+
 Trainable Naive Bayes sentiment classification, with a working browser interface, HTTP API, and a persistent SQLite database for saved experiments. Built as a new portfolio project by Pulla Lithin Kumar with AI-assisted development. No prior production work or sole-authorship claims are implied.
 
 ## Run
@@ -48,4 +50,5 @@ The API enforces a 512 KB JSON body limit, validates names/payload shape, uses p
 - `server.test.cjs`: temporary-database persistence and input-validation checks
 - `ALGORITHM_GUIDE.md`: algorithms, limitations and interview discussion
 
-The calculations run in the browser. The server stores snapshots; it is not a hosted AI inference service. Synthetic examples are illustrative, and no production accuracy is claimed. The portfolio's hosted demo remains browser-only until this server is deployed on a suitable persistent host.
+The calculations run in the browser. The server stores snapshots; it is not a hosted AI inference service. Synthetic examples are illustrative, and no production accuracy is claimed. The public demo uses the portfolio's hosted Cloudflare D1 database, scoped to a random browser workspace. This independent repository uses SQLite when run locally. Both support saving and loading experiment state without an AI API key.
+
